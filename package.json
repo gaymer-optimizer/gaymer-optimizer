@@ -1,10 +1,17 @@
 {
-  "name": "gaymer-optimizer",
+  "name": "@gaymer-optimizer/gaymer-optimizer",
   "version": "18.0.0",
   "description": "Simulador visual abierto de terror y bromas para escritorio.",
   "main": "main.js",
   "author": "Zenon",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gaymer-optimizer/gaymer-optimizer.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win"
