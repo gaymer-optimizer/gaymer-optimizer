@@ -1,50 +1,17 @@
-<div align="center">
+# Gaymer Optimizer
 
-# 🌈 Gaymer Optimizer 🎮
+Gaymer Optimizer es una aplicación educativa y de broma hecha con Electron.
+Muestra efectos visuales y reproduce audio y video dentro de ventanas de
+aplicación.
 
-<table align="center">
-  <tr>
-    <td align="center" bgcolor="#171324">
-      <img src="./assets/images/title.png" alt="Gaymer Optimizer" width="680">
-    </td>
-  </tr>
-</table>
+## Consentimiento
 
-### 💖 Terror, bromas y mucho color 💜
+Antes de descargar, compilar o ejecutar esta aplicación, confirma el
+consentimiento de todas las personas que puedan verla o escucharla. El
+contenido incluye imágenes, sonidos y efectos intensos. Puedes cerrar la
+aplicación normalmente en cualquier momento desde el menú de ventana.
 
-Aplicación educativa para escritorio hecha con Electron. Efectos visuales, sonidos y videos locales.
-
-<p>
-  <a href="https://discord.com/channels/@me/1175647775715758100/1587369924626743427" title="IG · Discord">
-    <img src="./assets/images/ig.png" alt="IG · Discord" width="76">
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://x.com/GaymerOptimizer" title="X · Gaymer Optimizer">
-    <img src="./assets/images/x.png" alt="X · Gaymer Optimizer" width="76">
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://disboard.org/es/server/1085637489181601902" title="Comunidad · Disboard">
-    <img src="./assets/images/heart.png" alt="Corazón · Disboard" width="76">
-  </a>
-</p>
-
-**IG / Discord&nbsp;&nbsp; · &nbsp;&nbsp; X&nbsp;&nbsp; · &nbsp;&nbsp; Comunidad 💖**
-
-🔴 🟠 🟡 🟢 🔵 🟣 🌈
-
-</div>
-
----
-
-## 🌈 Sobre el proyecto
-
-Gaymer Optimizer es una aplicación educativa y de broma hecha con Electron. Muestra efectos visuales y reproduce audio y video dentro de ventanas de aplicación.
-
-## 🛟 Consentimiento
-
-Antes de descargar, compilar o ejecutar esta aplicación, confirma el consentimiento de todas las personas que puedan verla o escucharla. El contenido incluye imágenes, sonidos y efectos intensos. Puedes cerrar la aplicación normalmente en cualquier momento desde el menú de ventana.
-
-## ✨ Efectos incluidos
+## Efectos incluidos
 
 - Ventanas flotantes con imágenes locales.
 - Audio y reproducción de videos locales.
@@ -53,7 +20,7 @@ Antes de descargar, compilar o ejecutar esta aplicación, confirma el consentimi
 - Flash, inversión de color y efectos visuales.
 - Interfaz disponible en varios idiomas.
 
-## 🧰 Desarrollo
+## Desarrollo
 
 Requisitos: Node.js 18+ y npm.
 
@@ -63,9 +30,10 @@ npm start
 npm run dist
 ```
 
-`npm start` ejecuta Electron en modo desarrollo. `npm run dist` genera instaladores y ejecutables para Windows en `dist/`.
+`npm start` ejecuta Electron en modo desarrollo. `npm run dist` genera
+instaladores y ejecutables para Windows en `dist/`.
 
-## 📁 Estructura
+## Estructura
 
 ```text
 gaymer-optimizer/
@@ -79,6 +47,6 @@ gaymer-optimizer/
 └── LICENSE       Licencia MIT
 ```
 
-## 📜 Licencia
+## Licencia
 
 Código abierto bajo licencia MIT. Copyright (c) 2026 Zenon.

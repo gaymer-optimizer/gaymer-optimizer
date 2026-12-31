@@ -8,28 +8,32 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Fredoka","Segoe UI",system-ui,sans-serif;color:#f5f5f5;background:transparent;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;align-items:center;justify-content:center;position:relative}
-#app-frame{position:fixed;inset:0;border-radius:18px;overflow:hidden;background:#101114;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);-webkit-app-region:drag;display:flex;align-items:center;justify-content:center}
+#app-frame{position:fixed;inset:0;border-radius:18px;overflow:hidden;background:#101114;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 0 22px rgba(128,0,255,.35);-webkit-app-region:drag;display:flex;align-items:center;justify-content:center}
 html.maximized #app-frame{border-radius:0;box-shadow:none}
-#background{position:absolute;inset:0;z-index:1;background:linear-gradient(45deg,#ff0000,#ff8000,#ffff00,#00ff00,#00ffff,#0000ff,#8000ff,#ff0000);background-size:400% 400%;animation:rainbow 8s ease infinite;will-change:filter,transform;pointer-events:none}
+#background{position:absolute;inset:0;z-index:1;background:linear-gradient(125deg,#ff3b68 0%,#ff9d27 16%,#ffe83b 32%,#48e86c 48%,#24d8e8 64%,#496aff 80%,#b04aff 92%,#ff3b9a 100%);background-size:250% 250%;animation:rainbow 12s ease infinite;will-change:filter,transform;pointer-events:none}
 @keyframes rainbow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .window-controls{position:fixed;top:8px;right:12px;z-index:140;display:flex;align-items:center;gap:4px;-webkit-app-region:no-drag}
 .window-controls button{width:30px;height:26px;border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;padding:0;transition:background .15s,color .15s}
-.window-controls button:hover{background:rgba(255,255,255,.2)}
+.window-controls button:hover{background:rgba(255,255,255,.24);box-shadow:0 0 12px rgba(255,255,255,.35)}
 .window-controls button#close-button:hover{background:#e81123;color:#fff}
 .window-controls svg{width:11px;height:11px;display:block}
-.main-panel{position:relative;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.85rem;padding:1rem 1.5rem;max-width:96vw;width:100%}
-.logo{width:clamp(190px,24vw,270px);height:auto;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
-.tagline{margin:0;font-weight:700;font-size:clamp(.9rem,1.55vw,1.1rem);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55);letter-spacing:.2px;white-space:nowrap;max-width:none;text-align:center}
-.button-row{display:flex;align-items:center;justify-content:center;gap:.95rem;flex-wrap:nowrap;margin-top:.2rem;-webkit-app-region:no-drag}
-.social-button{width:64px;height:64px;padding:0;border:2px solid #fff;border-radius:12px;background:transparent;cursor:pointer;overflow:hidden;transition:transform .15s,box-shadow .2s;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-app-region:no-drag;flex:0 0 auto}
-.social-button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px}
-.social-button:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(0,0,0,.4)}
-#optimize-button{font-family:inherit;font-weight:700;font-size:clamp(1rem,1.9vw,1.3rem);color:#fff;background:rgba(20,35,5,.85);border:2px solid #fff;border-radius:999px;padding:.72rem 2rem;cursor:pointer;letter-spacing:.8px;transition:transform .15s,background .2s;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-app-region:no-drag;flex:0 0 auto;white-space:nowrap}
-#optimize-button:hover:not(:disabled){transform:scale(1.05);background:rgba(20,35,5,.95)}
+.main-panel{position:relative;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,2.25rem);width:min(760px,calc(100% - 48px));border:1px solid rgba(255,255,255,.72);border-radius:28px;background:linear-gradient(145deg,rgba(24,20,42,.9),rgba(10,20,36,.84));backdrop-filter:blur(12px);box-shadow:0 18px 55px rgba(14,8,36,.5),0 0 30px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.24)}
+.main-panel::before{content:"";position:absolute;inset:0 18% auto;height:3px;border-radius:0 0 999px 999px;background:linear-gradient(90deg,#ff4e78,#ffb52e,#fff24a,#51ed82,#42dced,#6684ff,#d264ff);box-shadow:0 0 16px rgba(255,255,255,.42)}
+.logo{width:clamp(190px,24vw,270px);height:auto;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35)) drop-shadow(0 0 12px rgba(255,255,255,.22))}
+.tagline{margin:0;font-weight:700;font-size:clamp(.9rem,1.55vw,1.1rem);color:#fff;background:linear-gradient(90deg,#ff8bb0,#ffd76a,#a4ffa9,#7feaff,#c6a0ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5));letter-spacing:.2px;white-space:nowrap;max-width:none;text-align:center}
+.button-row{display:flex;align-items:center;justify-content:center;gap:clamp(.5rem,1.2vw,.95rem);flex-wrap:nowrap;margin-top:.2rem;-webkit-app-region:no-drag}
+.social-button{width:64px;height:64px;padding:0;border:2px solid rgba(255,255,255,.92);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.04));cursor:pointer;overflow:hidden;transition:transform .18s,box-shadow .2s,border-color .2s;box-shadow:0 4px 14px rgba(0,0,0,.25),0 0 12px rgba(112,123,255,.28);-webkit-app-region:no-drag;flex:0 0 auto}
+.social-button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
+.social-button:hover{transform:translateY(-3px) scale(1.06);border-color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 20px rgba(255,255,255,.55)}
+#optimize-button{font-family:inherit;font-weight:700;font-size:clamp(1rem,1.9vw,1.3rem);color:#fff;background:linear-gradient(105deg,#ff4c78 0%,#ff9b32 18%,#f4dc35 34%,#52db70 50%,#26cee0 66%,#5471f3 82%,#b14ce7 100%);background-size:180% 180%;border:2px solid #fff;border-radius:999px;padding:.72rem 2rem;cursor:pointer;letter-spacing:.8px;transition:transform .15s,background-position .35s,box-shadow .2s;box-shadow:0 4px 18px rgba(0,0,0,.3),0 0 18px rgba(255,255,255,.22);-webkit-app-region:no-drag;flex:0 0 auto;white-space:nowrap;text-shadow:0 1px 3px rgba(30,14,48,.55)}
+#optimize-button:hover:not(:disabled){transform:scale(1.05);background-position:100% 50%;box-shadow:0 7px 24px rgba(0,0,0,.38),0 0 24px rgba(255,255,255,.4)}
 #optimize-button:disabled{opacity:.45;cursor:progress}
+#optimize-button:focus-visible,.social-button:focus-visible,.window-controls button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px rgba(183,91,255,.8),0 0 22px rgba(255,255,255,.65)}
 #status-message{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font-size:.78rem;opacity:.5;z-index:9999;white-space:nowrap;-webkit-app-region:no-drag}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-4px,-4px)}50%{transform:translate(4px,4px)}75%{transform:translate(-3px,3px)}100%{transform:translate(0,0)}}
 html.shaking{animation:shake .08s infinite}
+@media(max-width:560px){.main-panel{width:calc(100% - 28px);padding:1rem .75rem;gap:.8rem}.logo{width:clamp(170px,36vw,220px)}.button-row{gap:.45rem}.social-button{width:52px;height:52px;border-radius:12px}.social-button img{border-radius:9px}#optimize-button{padding:.65rem 1rem;font-size:1rem}.tagline{white-space:normal}}
+@media(prefers-reduced-motion:reduce){#background{animation:none}.social-button,#optimize-button{transition:none}}
 </style>
 </head>
 <body>
