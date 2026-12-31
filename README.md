@@ -1,28 +1,15 @@
 # Gaymer Optimizer
 
-Aplicación educativa y de broma hecha con Electron. Esta versión pública usa
-solamente efectos visuales y sonoros dentro de la interfaz y ventanas
-auxiliares.
+Gaymer Optimizer es una aplicación educativa y de broma hecha con Electron.
+Muestra efectos visuales y reproduce audio y video dentro de ventanas de
+aplicación.
 
 ## Consentimiento
 
-Al descargar, compilar o ejecutar esta aplicación, confirmas que aceptas
-mostrar efectos visuales y reproducir sonidos dentro del equipo. No uses la
-aplicación con personas que no hayan dado su consentimiento. Cierra la
-aplicación normalmente en cualquier momento desde el botón X o el menú de
-ventana.
-
-## Comportamiento seguro
-
-Esta versión:
-
-- No modifica el fondo de pantalla.
-- No crea ni escribe archivos finales en el escritorio.
-- No elimina archivos, carpetas, instalación, ejecutables o datos de usuario.
-- No reinicia ni apaga el equipo.
-- No bloquea el cierre de la aplicación.
-- No transmite datos ni recolecta información.
-- Permite cerrar ventanas y salir normalmente.
+Antes de descargar, compilar o ejecutar esta aplicación, confirma el
+consentimiento de todas las personas que puedan verla o escucharla. El
+contenido incluye imágenes, sonidos y efectos intensos. Puedes cerrar la
+aplicación normalmente en cualquier momento desde el menú de ventana.
 
 ## Efectos incluidos
 
