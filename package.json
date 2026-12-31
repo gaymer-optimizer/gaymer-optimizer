@@ -1,0 +1,44 @@
+{
+  "name": "gaymer-optimizer",
+  "version": "18.0.0",
+  "description": "Simulador visual abierto de terror y bromas para escritorio.",
+  "main": "main.js",
+  "author": "Zenon",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.tuapp.gaymeroptimizer",
+    "productName": "Gaymer Optimizer",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "locales.js",
+      "windows/**/*",
+      "build/**/*",
+      "assets/**/*",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/Gaymer-Optimizer.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "allowScripts": {
+    "electron@30.5.1": true
+  }
+}

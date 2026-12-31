@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Gaymer Optimizer</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+#video-frame{position:fixed;inset:0;border-radius:16px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);-webkit-app-region:drag}
+html.maximized #video-frame{border-radius:0;box-shadow:none}
+#video-element{width:100%;height:100%;object-fit:contain;background:#000;display:block;pointer-events:none}
+.window-controls{position:fixed;top:8px;right:12px;z-index:20;display:flex;align-items:center;gap:4px;-webkit-app-region:no-drag}
+.window-controls button{width:30px;height:26px;border:0;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;padding:0;transition:background .15s,color .15s}
+.window-controls button:hover{background:rgba(255,255,255,.25)}
+.window-controls button#close-button:hover{background:#e81123;color:#fff}
+.window-controls svg{width:11px;height:11px;display:block}
+#fullscreen-button{position:fixed;right:14px;bottom:14px;z-index:20;width:36px;height:36px;border:0;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-app-region:no-drag;padding:0;transition:background .15s}
+#fullscreen-button:hover{background:rgba(255,255,255,.25)}
+#fullscreen-button svg{width:16px;height:16px;display:block}
+</style>
+</head>
+<body>
+<div id="video-frame">
+  <video id="video-element" autoplay loop playsinline></video>
+</div>
+<div class="window-controls">
+  <button type="button" id="minimize-button" title="Minimizar" aria-label="Minimizar"><svg viewBox="0 0 12 12"><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="currentColor" stroke-width="1.4"/></svg></button>
+  <button type="button" id="maximize-button" title="Maximizar" aria-label="Maximizar"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+  <button type="button" id="close-button" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 12 12"><line x1="1.5" y1="1.5" x2="10.5" y2="10.5" stroke="currentColor" stroke-width="1.4"/><line x1="10.5" y1="1.5" x2="1.5" y2="10.5" stroke="currentColor" stroke-width="1.4"/></svg></button>
+</div>
+<button type="button" id="fullscreen-button" title="Pantalla grande" aria-label="Pantalla grande"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+<script src="../locales.js"></script>
+<script>
+(function () {
+  const videoElement = document.getElementById('video-element');
+  const minimizeButton = document.getElementById('minimize-button');
+  const maximizeButton = document.getElementById('maximize-button');
+  const closeButton = document.getElementById('close-button');
+  const fullscreenButton = document.getElementById('fullscreen-button');
+
+  const language = window.GaymerLocales.normalizeLanguage(new URLSearchParams(window.location.search).get('language'));
+  const messages = window.GaymerLocales.getMessages(language);
+  const applyLabel = (button, label) => {
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  };
+  document.documentElement.lang = messages.htmlLanguage;
+  applyLabel(minimizeButton, messages.minimizeLabel);
+  applyLabel(maximizeButton, messages.maximizeLabel);
+  applyLabel(closeButton, messages.closeLabel);
+  applyLabel(fullscreenButton, messages.fullscreenLabel);
+
+  const maximizeIcon = '<svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  const restoreIcon = '<svg viewBox="0 0 12 12"><rect x="1.5" y="3.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 3.5V1.5h7v7h-2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+
+  const videoId = new URLSearchParams(window.location.search).get('videoId');
+  if (videoId) {
+    videoElement.src = 'app-media://video/' + encodeURIComponent(videoId);
+  }
+
+  function forceMaximumVolume() {
+    try {
+      videoElement.muted = false;
+      videoElement.volume = 1;
+    } catch {}
+  }
+
+  function forcePlayback() {
+    forceMaximumVolume();
+    try {
+      const playPromise = videoElement.play();
+      if (playPromise && playPromise.catch) playPromise.catch(() => {});
+    } catch {}
+  }
+
+  videoElement.addEventListener('loadedmetadata', forcePlayback);
+  videoElement.addEventListener('canplay', forcePlayback);
+  videoElement.addEventListener('play', forceMaximumVolume);
+  videoElement.addEventListener('pause', forcePlayback);
+  videoElement.addEventListener('volumechange', forceMaximumVolume);
+  videoElement.addEventListener('ended', () => {
+    try { videoElement.currentTime = 0; } catch {}
+    forcePlayback();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const key = event.key;
+    if (key === ' ' || key === 'Spacebar' || key === 'k' || key === 'K' || key === 'MediaPlayPause' || key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown' || key === 'j' || key === 'J' || key === 'l' || key === 'L') {
+      event.preventDefault();
+      forcePlayback();
+    }
+  });
+
+  if (window.electronAPI) {
+    minimizeButton.addEventListener('click', () => window.electronAPI.minimize());
+    maximizeButton.addEventListener('click', () => window.electronAPI.toggleMaximize());
+    closeButton.addEventListener('click', () => window.electronAPI.close());
+    if (window.electronAPI.onMaximizedChange) {
+      window.electronAPI.onMaximizedChange((isMaximized) => {
+        document.documentElement.classList.toggle('maximized', Boolean(isMaximized));
+        maximizeButton.innerHTML = isMaximized ? restoreIcon : maximizeIcon;
+        const label = isMaximized ? messages.restoreLabel : messages.maximizeLabel;
+        maximizeButton.title = label;
+        maximizeButton.setAttribute('aria-label', label);
+      });
+    }
+  }
+
+  fullscreenButton.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  forcePlayback();
+})();
+</script>
+</body>
+</html>

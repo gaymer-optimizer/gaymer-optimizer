@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gaymer Optimizer</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;background:transparent}
+.dialog{width:100%;height:100%;background:#f0f0f0;color:#000;border:1px solid #888;box-shadow:0 8px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;border-radius:4px;overflow:hidden}
+.dialog-title{height:28px;background:#0078d7;color:#fff;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;flex:0 0 auto}
+.dialog-body{flex:1;display:flex;align-items:center;gap:14px;padding:14px 18px;font-size:15px;overflow:hidden}
+.dialog-icon{width:34px;height:34px;border-radius:50%;background:#e81123;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex:0 0 auto}
+.dialog-footer{padding:8px 14px;display:flex;justify-content:flex-end;background:#e6e6e6;flex:0 0 auto}
+button{font-family:inherit;font-size:14px;padding:4px 18px;border:1px solid #888;background:#fff;cursor:pointer;border-radius:2px}
+button:hover{background:#e8f0fe;border-color:#0078d7}
+</style>
+</head>
+<body>
+<div class="dialog">
+  <div class="dialog-title" id="alert-title">Aviso del sistema</div>
+  <div class="dialog-body">
+    <div class="dialog-icon">X</div>
+    <div id="alert-message"></div>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" id="accept-button">Aceptar</button>
+  </div>
+</div>
+<script src="../locales.js"></script>
+<script>
+const { ipcRenderer } = require('electron');
+
+const language = window.GaymerLocales.normalizeLanguage(new URLSearchParams(window.location.search).get('language'));
+const messages = window.GaymerLocales.getMessages(language);
+const titleElement = document.getElementById('alert-title');
+const messageElement = document.getElementById('alert-message');
+const acceptButton = document.getElementById('accept-button');
+
+document.documentElement.lang = messages.htmlLanguage;
+if (titleElement) titleElement.textContent = messages.alertTitle;
+if (acceptButton) acceptButton.textContent = messages.alertAccept;
+
+ipcRenderer.on('alert:show', (_event, text) => {
+  if (messageElement) messageElement.innerHTML = text;
+});
+
+acceptButton.addEventListener('click', () => {
+  ipcRenderer.send('alert:close');
+});
+</script>
+</body>
+</html>

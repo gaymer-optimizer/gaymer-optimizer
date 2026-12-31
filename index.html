@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gaymer Optimizer</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Fredoka","Segoe UI",system-ui,sans-serif;color:#f5f5f5;background:transparent;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center;position:relative}
+#app-frame{position:fixed;inset:0;border-radius:18px;overflow:hidden;background:#101114;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);-webkit-app-region:drag;display:flex;align-items:center;justify-content:center}
+html.maximized #app-frame{border-radius:0;box-shadow:none}
+#background{position:absolute;inset:0;z-index:1;background:linear-gradient(45deg,#ff0000,#ff8000,#ffff00,#00ff00,#00ffff,#0000ff,#8000ff,#ff0000);background-size:400% 400%;animation:rainbow 8s ease infinite;will-change:filter,transform;pointer-events:none}
+@keyframes rainbow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.window-controls{position:fixed;top:8px;right:12px;z-index:140;display:flex;align-items:center;gap:4px;-webkit-app-region:no-drag}
+.window-controls button{width:30px;height:26px;border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;padding:0;transition:background .15s,color .15s}
+.window-controls button:hover{background:rgba(255,255,255,.2)}
+.window-controls button#close-button:hover{background:#e81123;color:#fff}
+.window-controls svg{width:11px;height:11px;display:block}
+.main-panel{position:relative;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.85rem;padding:1rem 1.5rem;max-width:96vw;width:100%}
+.logo{width:clamp(190px,24vw,270px);height:auto;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+.tagline{margin:0;font-weight:700;font-size:clamp(.9rem,1.55vw,1.1rem);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55);letter-spacing:.2px;white-space:nowrap;max-width:none;text-align:center}
+.button-row{display:flex;align-items:center;justify-content:center;gap:.95rem;flex-wrap:nowrap;margin-top:.2rem;-webkit-app-region:no-drag}
+.social-button{width:64px;height:64px;padding:0;border:2px solid #fff;border-radius:12px;background:transparent;cursor:pointer;overflow:hidden;transition:transform .15s,box-shadow .2s;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-app-region:no-drag;flex:0 0 auto}
+.social-button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px}
+.social-button:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+#optimize-button{font-family:inherit;font-weight:700;font-size:clamp(1rem,1.9vw,1.3rem);color:#fff;background:rgba(20,35,5,.85);border:2px solid #fff;border-radius:999px;padding:.72rem 2rem;cursor:pointer;letter-spacing:.8px;transition:transform .15s,background .2s;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-app-region:no-drag;flex:0 0 auto;white-space:nowrap}
+#optimize-button:hover:not(:disabled){transform:scale(1.05);background:rgba(20,35,5,.95)}
+#optimize-button:disabled{opacity:.45;cursor:progress}
+#status-message{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font-size:.78rem;opacity:.5;z-index:9999;white-space:nowrap;-webkit-app-region:no-drag}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-4px,-4px)}50%{transform:translate(4px,4px)}75%{transform:translate(-3px,3px)}100%{transform:translate(0,0)}}
+html.shaking{animation:shake .08s infinite}
+</style>
+</head>
+<body>
+<div id="app-frame">
+  <div id="background"></div>
+
+  <div class="window-controls">
+    <button type="button" id="minimize-button" title="Minimizar" aria-label="Minimizar">
+      <svg viewBox="0 0 12 12"><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+    <button type="button" id="maximize-button" title="Maximizar" aria-label="Maximizar">
+      <svg viewBox="0 0 12 12"><rect x="1.5" y1="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+    <button type="button" id="close-button" title="Cerrar" aria-label="Cerrar">
+      <svg viewBox="0 0 12 12"><line x1="1.5" y1="1.5" x2="10.5" y2="10.5" stroke="currentColor" stroke-width="1.4"/><line x1="10.5" y1="1.5" x2="1.5" y2="10.5" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+  </div>
+
+  <main class="main-panel" id="main-panel">
+    <img class="logo" src="./assets/images/title.png" alt="Gaymer Optimizer">
+    <p class="tagline">Apreta el botón para comenzar la optimización.</p>
+    <div class="button-row">
+      <button type="button" class="social-button" id="x-button" data-social-destination="x" title="X">
+        <img src="./assets/images/x.png" alt="X">
+      </button>
+      <button type="button" class="social-button" id="instagram-button" data-social-destination="instagram" title="Instagram">
+        <img src="./assets/images/ig.png" alt="Instagram">
+      </button>
+      <button type="button" id="optimize-button">Optimizar</button>
+      <button type="button" class="social-button" id="github-button" data-social-destination="github" title="GitHub">
+        <img src="./assets/images/github.png" alt="GitHub">
+      </button>
+      <button type="button" class="social-button" id="support-button" data-social-destination="heart" title="Apoyar">
+        <img src="./assets/images/heart.png" alt="Apoyar">
+      </button>
+    </div>
+  </main>
+
+  <div id="status-message" hidden></div>
+</div>
+<script src="./locales.js"></script>
+<script>
+window.addEventListener('keydown', (event) => {
+  if (event.altKey && (event.key === 'ñ' || event.key === 'Ñ' || event.key.toLowerCase() === 'n')) {
+    if (window.electronAPI) window.electronAPI.quit();
+  }
+});
+
+(function () {
+  const background = document.getElementById('background');
+  const optimizeButton = document.getElementById('optimize-button');
+  const statusMessage = document.getElementById('status-message');
+  const mainPanel = document.getElementById('main-panel');
+  const appFrame = document.getElementById('app-frame');
+  const minimizeButton = document.getElementById('minimize-button');
+  const maximizeButton = document.getElementById('maximize-button');
+  const closeButton = document.getElementById('close-button');
+
+  const language = window.GaymerLocales.normalizeLanguage(new URLSearchParams(window.location.search).get('language'));
+  const messages = window.GaymerLocales.getMessages(language);
+  const tagline = document.querySelector('.tagline');
+  const supportButton = document.getElementById('support-button');
+  const supportImage = supportButton ? supportButton.querySelector('img') : null;
+
+  document.documentElement.lang = messages.htmlLanguage;
+  if (tagline) tagline.textContent = messages.tagline;
+  optimizeButton.textContent = messages.optimizeButton;
+  for (const [button, label] of [[minimizeButton, messages.minimizeLabel], [maximizeButton, messages.maximizeLabel], [closeButton, messages.closeLabel]]) {
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  }
+  if (supportButton) supportButton.title = messages.supportLabel;
+  if (supportImage) supportImage.alt = messages.supportLabel;
+
+  const randomIndex = (length) => Math.floor(Math.random() * length);
+
+  const maximizeIcon = '<svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  const restoreIcon = '<svg viewBox="0 0 12 12"><rect x="1.5" y="3.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 3.5V1.5h7v7h-2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+
+  minimizeButton.addEventListener('click', () => {
+    if (window.electronAPI && window.electronAPI.minimize) window.electronAPI.minimize();
+  });
+
+  maximizeButton.addEventListener('click', () => {
+    if (window.electronAPI && window.electronAPI.toggleMaximize) window.electronAPI.toggleMaximize();
+  });
+
+  closeButton.addEventListener('click', () => {
+    if (window.electronAPI && window.electronAPI.close) window.electronAPI.close();
+  });
+
+  if (window.electronAPI && window.electronAPI.onMaximizedChange) {
+    window.electronAPI.onMaximizedChange((isMaximized) => {
+      document.documentElement.classList.toggle('maximized', Boolean(isMaximized));
+      maximizeButton.innerHTML = isMaximized ? restoreIcon : maximizeIcon;
+      const label = isMaximized ? messages.restoreLabel : messages.maximizeLabel;
+      maximizeButton.title = label;
+      maximizeButton.setAttribute('aria-label', label);
+    });
+  }
+
+  appFrame.addEventListener('dblclick', (event) => {
+    if (event.target.closest('button')) return;
+    if (window.electronAPI && window.electronAPI.toggleMaximize) window.electronAPI.toggleMaximize();
+  });
+
+  document.querySelectorAll('[data-social-destination]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      try {
+        if (window.gaymerSocial && window.gaymerSocial.open) {
+          await window.gaymerSocial.open(button.dataset.socialDestination);
+        } else {
+          console.error('The gaymerSocial bridge is not available.');
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    });
+  });
+
+  function base64ToArrayBuffer(base64) {
+    const binary = atob(base64);
+    const length = binary.length;
+    const bytes = new Uint8Array(length);
+    for (let index = 0; index < length; index++) bytes[index] = binary.charCodeAt(index);
+    return bytes.buffer;
+  }
+
+  async function playReversedAudioBuffer(audioContext, arrayBuffer, maxed) {
+    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer.slice(0));
+    for (let channel = 0; channel < audioBuffer.numberOfChannels; channel++) {
+      audioBuffer.getChannelData(channel).reverse();
+    }
+
+    const source = audioContext.createBufferSource();
+    source.buffer = audioBuffer;
+    source.loop = true;
+    source.playbackRate.value = 0.85;
+
+    const gainNode = audioContext.createGain();
+    let outputNode = gainNode;
+    if (maxed) {
+      const compressor = audioContext.createDynamicsCompressor();
+      compressor.threshold.value = -10;
+      compressor.knee.value = 10;
+      compressor.ratio.value = 6;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.2;
+      gainNode.gain.value = 4;
+      gainNode.connect(compressor);
+      outputNode = compressor;
+    } else {
+      gainNode.gain.value = 1;
+    }
+
+    source.connect(gainNode);
+    outputNode.connect(audioContext.destination);
+    source.start();
+  }
+
+  async function startExtraAudioLoop() {
+    if (!window.electronAPI || !window.electronAPI.getExtraAudios) return;
+
+    let extraAudios = [];
+    try {
+      extraAudios = await window.electronAPI.getExtraAudios();
+    } catch {}
+    if (!Array.isArray(extraAudios) || !extraAudios.length) return;
+
+    let playbackInProgress = false;
+
+    function playNextExtraAudio() {
+      if (playbackInProgress) return;
+      playbackInProgress = true;
+      try {
+        const audioEntry = extraAudios[Math.floor(Math.random() * extraAudios.length)];
+        if (!audioEntry || !audioEntry.url) {
+          playbackInProgress = false;
+          setTimeout(playNextExtraAudio, 3000);
+          return;
+        }
+
+        const audioElement = new Audio(audioEntry.url);
+        audioElement.volume = 1;
+        audioElement.muted = false;
+        audioElement.loop = false;
+        audioElement.preload = 'auto';
+
+        let playbackFinished = false;
+        const finishPlayback = () => {
+          if (playbackFinished) return;
+          playbackFinished = true;
+          try {
+            audioElement.pause();
+            audioElement.src = '';
+          } catch {}
+          playbackInProgress = false;
+          const nextDelay = 2500 + Math.random() * 5000;
+          setTimeout(playNextExtraAudio, nextDelay);
+        };
+
+        audioElement.addEventListener('ended', finishPlayback, { once: true });
+        audioElement.addEventListener('error', finishPlayback, { once: true });
+
+        const playPromise = audioElement.play();
+        if (playPromise && playPromise.catch) {
+          playPromise.catch(() => finishPlayback());
+        }
+
+        const maximumDuration = 9000 + Math.random() * 4000;
+        setTimeout(finishPlayback, maximumDuration);
+      } catch {
+        playbackInProgress = false;
+        setTimeout(playNextExtraAudio, 4000);
+      }
+    }
+
+    setTimeout(playNextExtraAudio, 1800);
+  }
+
+  function createCryWail(audioContext, startTime, baseFrequency) {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    const modulator = audioContext.createOscillator();
+    const modulationGain = audioContext.createGain();
+
+    oscillator.type = 'sawtooth';
+    oscillator.frequency.setValueAtTime(baseFrequency, startTime);
+    oscillator.frequency.linearRampToValueAtTime(baseFrequency * 0.7, startTime + 0.5);
+    oscillator.frequency.linearRampToValueAtTime(baseFrequency * 0.55, startTime + 0.7);
+    modulator.frequency.value = 10;
+    modulationGain.gain.value = 30;
+    modulator.connect(modulationGain).connect(oscillator.frequency);
+
+    gainNode.gain.setValueAtTime(0, startTime);
+    gainNode.gain.linearRampToValueAtTime(0.35, startTime + 0.05);
+    gainNode.gain.linearRampToValueAtTime(0.28, startTime + 0.55);
+    gainNode.gain.linearRampToValueAtTime(0, startTime + 0.75);
+
+    const filter = audioContext.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1500;
+
+    oscillator.connect(filter).connect(gainNode).connect(audioContext.destination);
+    oscillator.start(startTime);
+    oscillator.stop(startTime + 0.8);
+    modulator.start(startTime);
+    modulator.stop(startTime + 0.8);
+  }
+
+  function playCrySequence(audioContext) {
+    const startTime = audioContext.currentTime;
+    createCryWail(audioContext, startTime, 500);
+    createCryWail(audioContext, startTime + 0.85, 480);
+    createCryWail(audioContext, startTime + 1.7, 450);
+    createCryWail(audioContext, startTime + 2.5, 420);
+  }
+
+  function playScream(audioContext) {
+    const startTime = audioContext.currentTime;
+    const mainOscillator = audioContext.createOscillator();
+    const mainGain = audioContext.createGain();
+    const upperOscillator = audioContext.createOscillator();
+    const upperGain = audioContext.createGain();
+
+    mainOscillator.type = 'sawtooth';
+    mainOscillator.frequency.setValueAtTime(900, startTime);
+    mainOscillator.frequency.exponentialRampToValueAtTime(2800, startTime + 0.12);
+    mainOscillator.frequency.exponentialRampToValueAtTime(1000, startTime + 0.7);
+
+    upperOscillator.type = 'square';
+    upperOscillator.frequency.setValueAtTime(1800, startTime);
+    upperOscillator.frequency.exponentialRampToValueAtTime(5600, startTime + 0.12);
+    upperOscillator.frequency.exponentialRampToValueAtTime(2000, startTime + 0.7);
+
+    mainGain.gain.setValueAtTime(0, startTime);
+    mainGain.gain.linearRampToValueAtTime(0.5, startTime + 0.03);
+    mainGain.gain.linearRampToValueAtTime(0.45, startTime + 0.55);
+    mainGain.gain.linearRampToValueAtTime(0, startTime + 0.75);
+
+    upperGain.gain.setValueAtTime(0, startTime);
+    upperGain.gain.linearRampToValueAtTime(0.22, startTime + 0.03);
+    upperGain.gain.linearRampToValueAtTime(0, startTime + 0.7);
+
+    const filter = audioContext.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 2200;
+    filter.Q.value = 3;
+
+    mainOscillator.connect(filter);
+    upperOscillator.connect(upperGain).connect(filter);
+    filter.connect(mainGain).connect(audioContext.destination);
+
+    mainOscillator.start(startTime);
+    upperOscillator.start(startTime);
+    mainOscillator.stop(startTime + 0.8);
+    upperOscillator.stop(startTime + 0.8);
+  }
+  function startSyntheticAudio(audioContext) {
+    if (!audioContext) return;
+
+    let noiseBuffer = null;
+    try {
+      const bufferLength = Math.floor(audioContext.sampleRate * 1.2);
+      noiseBuffer = audioContext.createBuffer(1, bufferLength, audioContext.sampleRate);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let index = 0; index < bufferLength; index++) samples[index] = Math.random() * 2 - 1;
+    } catch {}
+
+    setInterval(() => {
+      try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.frequency.value = 80 + Math.random() * 2400;
+        oscillator.type = ['sine', 'square', 'sawtooth', 'triangle'][randomIndex(4)];
+        gainNode.gain.value = 0.24;
+        oscillator.connect(gainNode).connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.15);
+      } catch {}
+    }, 350);
+
+    setInterval(() => {
+      try {
+        if (!noiseBuffer) return;
+        const noiseSource = audioContext.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        noiseSource.loop = true;
+        noiseSource.playbackRate.value = 0.6 + Math.random() * 1.2;
+        const filter = audioContext.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1500 + Math.random() * 3500;
+        filter.Q.value = 10;
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0;
+        noiseSource.connect(filter).connect(gainNode).connect(audioContext.destination);
+        gainNode.gain.linearRampToValueAtTime(0.55, audioContext.currentTime + 0.25);
+        gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 1.4);
+        noiseSource.start();
+        noiseSource.stop(audioContext.currentTime + 1.5);
+      } catch {}
+    }, 1600);
+
+    setInterval(() => {
+      try {
+        const oscillator = audioContext.createOscillator();
+        oscillator.frequency.value = 40;
+        oscillator.type = 'sine';
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0;
+        oscillator.connect(gainNode).connect(audioContext.destination);
+        oscillator.start();
+        gainNode.gain.linearRampToValueAtTime(0.8, audioContext.currentTime + 0.8);
+        gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 3);
+        oscillator.stop(audioContext.currentTime + 3);
+      } catch {}
+    }, 2600);
+
+    setInterval(() => {
+      try {
+        if (!noiseBuffer) return;
+        const noiseSource = audioContext.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0.8;
+        noiseSource.connect(gainNode).connect(audioContext.destination);
+        gainNode.gain.setValueAtTime(0.8, audioContext.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
+        noiseSource.start();
+        noiseSource.stop(audioContext.currentTime + 0.5);
+      } catch {}
+    }, 2800);
+
+    setInterval(() => {
+      try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.frequency.value = 1800 + Math.random() * 2500;
+        oscillator.type = 'sawtooth';
+        gainNode.gain.value = 0;
+        oscillator.connect(gainNode).connect(audioContext.destination);
+        oscillator.start();
+        gainNode.gain.linearRampToValueAtTime(0.55, audioContext.currentTime + 0.05);
+        gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.35);
+        oscillator.stop(audioContext.currentTime + 0.4);
+      } catch {}
+    }, 3200);
+
+    setInterval(() => {
+      try { playCrySequence(audioContext); } catch {}
+    }, 4200);
+
+    setInterval(() => {
+      try { playScream(audioContext); } catch {}
+    }, 2700);
+  }
+
+  function startChaosEffects(audioContext) {
+    if (!audioContext) {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === 'suspended') audioContext.resume();
+      } catch {}
+    }
+
+    startSyntheticAudio(audioContext);
+
+    document.documentElement.classList.add('shaking');
+
+    const TITLE_MESSAGES = messages.chaosTitles;
+    setInterval(() => {
+      if (!document.hidden) document.title = TITLE_MESSAGES[randomIndex(TITLE_MESSAGES.length)];
+    }, 350);
+
+    setInterval(() => {
+      if (document.hidden) return;
+      try {
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 32;
+        iconCanvas.height = 32;
+        const iconContext = iconCanvas.getContext('2d');
+        iconContext.fillStyle = ['#8b0000', '#ff0000', '#000000', '#550000', '#aa0000', '#330000'][randomIndex(6)];
+        iconContext.fillRect(0, 0, 32, 32);
+        let iconLink = document.querySelector('link[rel="icon"]');
+        if (!iconLink) {
+          iconLink = document.createElement('link');
+          iconLink.rel = 'icon';
+          document.head.append(iconLink);
+        }
+        iconLink.href = iconCanvas.toDataURL();
+      } catch {}
+    }, 600);
+
+    let hueOffset = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      hueOffset = (hueOffset + 35) % 360;
+      background.style.filter = 'hue-rotate(' + hueOffset + 'deg) saturate(1.8) contrast(1.35)';
+    }, 50);
+
+    setInterval(() => {
+      console.log('%cJAJAJA', 'font-size:40px;color:red');
+      console.error('SYSTEM FAILURE');
+    }, 1500);
+
+    const VOICE_PHRASES = messages.chaosSpeech;
+    setInterval(() => {
+      if (Math.random() < 0.7) {
+        try { speechSynthesis.cancel(); } catch {}
+        const utterance = new SpeechSynthesisUtterance(VOICE_PHRASES[randomIndex(VOICE_PHRASES.length)]);
+        utterance.lang = messages.speechLanguage;
+        utterance.rate = 0.5 + Math.random() * 2;
+        utterance.pitch = 0.3 + Math.random() * 2;
+        utterance.volume = 1;
+        try { speechSynthesis.speak(utterance); } catch {}
+      }
+    }, 1600);
+
+    setInterval(() => {
+      if (document.hidden) return;
+      background.style.backgroundColor = ['#101114', '#200000', '#300000', '#000000', '#1a0a0a', '#400000', '#0a0000'][randomIndex(7)];
+    }, 250);
+
+    setInterval(() => {
+      if (document.hidden) return;
+      background.style.backgroundPosition = randomIndex(50) + 'px ' + randomIndex(50) + 'px';
+    }, 200);
+
+    setInterval(() => {
+      if (document.hidden) return;
+      background.style.transition = 'transform .2s';
+      background.style.transform = 'scale(' + (1.4 + Math.random() * 0.9) + ') rotate(' + (randomIndex(60) - 30) + 'deg)';
+      setTimeout(() => { background.style.transform = ''; }, 600);
+    }, 1200);
+
+    document.addEventListener('contextmenu', (event) => event.preventDefault());
+    document.addEventListener('selectstart', (event) => event.preventDefault());
+    document.addEventListener('dragstart', (event) => event.preventDefault());
+
+    setInterval(() => {
+      try { navigator.clipboard?.writeText(messages.laughText + ' ' + Math.random()).catch(() => {}); } catch {}
+    }, 1800);
+
+    try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+  }
+
+  optimizeButton.addEventListener('click', async () => {
+    if (optimizeButton.disabled) return;
+    optimizeButton.disabled = true;
+    optimizeButton.textContent = messages.loadingText;
+
+    let audioContext = null;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioContextClass();
+      if (audioContext.state === 'suspended') audioContext.resume();
+    } catch {}
+
+    try {
+      statusMessage.hidden = false;
+      statusMessage.textContent = messages.startingText;
+
+      startChaosEffects(audioContext);
+      mainPanel.remove();
+
+      if (window.electronAPI && window.electronAPI.startChaos) {
+        window.electronAPI.startChaos().catch(() => {});
+      }
+
+      (async () => {
+        try {
+          if (!window.electronAPI || !window.electronAPI.getStartAudio) return;
+          const startAudio = await window.electronAPI.getStartAudio();
+          if (!startAudio) return;
+          let arrayBuffer = null;
+          if (startAudio.url) {
+            const response = await fetch(startAudio.url);
+            arrayBuffer = await response.arrayBuffer();
+          } else if (startAudio.b64) {
+            arrayBuffer = base64ToArrayBuffer(startAudio.b64);
+          }
+          if (arrayBuffer && audioContext) {
+            await playReversedAudioBuffer(audioContext, arrayBuffer, Boolean(startAudio.maxed));
+          }
+        } catch (error) {
+          console.warn('Audio failed:', error);
+        }
+      })();
+
+      startExtraAudioLoop();
+    } catch (error) {
+      console.error(error);
+      optimizeButton.disabled = false;
+      optimizeButton.textContent = messages.optimizeButton;
+    }
+  });
+})();
+</script>
+</body>
+</html>
