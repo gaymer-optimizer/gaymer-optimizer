@@ -813,7 +813,7 @@ ipcMain.handle('social:open', async (_event, destination) => {
   }
 
   if (destination === 'instagram') {
-    await shell.openExternal('https://www.instagram.com/gaymeroptimizer?utm_source=qr&jplx=dGN5anhmZmtoM3Ew');
+    await shell.openExternal('https://discord.com/channels/@me/1175647775715758100/1587369924626743427');
     return;
   }
 
@@ -823,10 +823,7 @@ ipcMain.handle('social:open', async (_event, destination) => {
   }
 
   if (destination === 'heart') {
-    if (!assetsReady) await initializeAssets();
-    const entry = assetIndex.heartVideo || findVideoByPrefix('heart');
-    if (!entry) throw new Error('heart.webm was not found.');
-    openVideoWindow(entry);
+    await shell.openExternal('https://disboard.org/es/server/1085637489181601902');
     return;
   }
 
